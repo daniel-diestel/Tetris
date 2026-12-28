@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16 )
 
-project(TetrisSFML VERSION 1.0.0 LANGUAGES CXX)
+project(TetrisSFML VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,7 @@ find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 
 add_executable(tetris MACOSX_BUNDLE
     src/main.cpp
+    src/Arcade.cpp
     src/Board.cpp
     src/Tetromino.cpp
     src/GhostTetromino.cpp
@@ -67,8 +68,12 @@ if(APPLE)
         fixup_bundle(
             "${app}"
             ""
-            "/opt/homebrew/opt/sfml/lib"
+            "/opt/homebrew/opt/sfml/lib;/opt/homebrew/lib;/opt/homebrew/opt/brotli/lib"
         )
+        execute_process(COMMAND codesign --force --deep --sign - "${app}" RESULT_VARIABLE status)
+        if(status)
+            message(FATAL_ERROR "Code signing failed")
+        endif()
     ]])
 
     # DMG erstellen
@@ -79,4 +84,12 @@ if(APPLE)
 
     include(CPack)
 
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(logic_tests tests/logic.cpp src/Board.cpp src/Tetromino.cpp
+        src/TetrominoBag.cpp src/GhostTetromino.cpp src/GameState.cpp)
+    target_include_directories(logic_tests PRIVATE include)
+    add_test(NAME logic COMMAND logic_tests)
 endif()

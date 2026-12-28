@@ -2,25 +2,30 @@
 #include "HighscoreManager.hpp"
 #include "external/json.hpp"
 
-HighscoreManager::HighscoreManager(const std::string& filename) : _filename(filename) {}
-
-int HighscoreManager::loadHighscore() const
+HighscoreManager::HighscoreManager(const std::string& filename) : _filename(filename)
 {
     std::ifstream file(_filename);
     if (!file)
-        return 0;
+        return;
 
-    nlohmann::json jsonFile;
-    file >> jsonFile;
-    return jsonFile.value("highscore", 0);
+    auto data = nlohmann::json::parse(file, nullptr, false);
+    if (!data.is_object() || !data["highscore"].is_number_integer())
+        return;
+    record = std::max(0, data["highscore"].get<int>());
 }
 
-void HighscoreManager::saveHighscore(int score) const
+int HighscoreManager::loadHighscore() const
+{
+    return record;
+}
+
+void HighscoreManager::saveHighscore(int score)
 {
     int currentHighscore = loadHighscore();
 
     if (score > currentHighscore)
     {
+        record = score;
         nlohmann::json jsonFile;
         jsonFile["highscore"] = score;
 

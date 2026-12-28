@@ -1,7 +1,7 @@
 # Tetris (C++ & SFML)
 
 A modern Tetris clone built with **C++**, **CMake**, and **SFML**.  
-Cross-platform compatible and ideal for learning or extending classic game mechanics.
+Version 1.1.0 adds German pixel menus, landing and line effects, and separate music and sound controls. The macOS build saves preferences and records in `~/Library/Application Support/Tetris/`.
 
 ## Features
 
@@ -18,30 +18,28 @@ Cross-platform compatible and ideal for learning or extending classic game mecha
 
 ## Build & Run
 
-### Requirements
-- C++17 compatible compiler (e.g. `g++`, `clang`, MSVC)
-- [CMake](https://cmake.org/) (>= 3.10)
-- [SFML](https://www.sfml-dev.org/) (>= 3.0)
+### macOS (Apple Silicon)
 
-### Building from Command Line (Linux/macOS/WSL)
+Open `Tetris-1.1.0-macOS.dmg` and drag the app into Applications. This local build is ad-hoc signed and targets macOS 27.3.
+
+To build from source, install CMake and SFML 3 through Homebrew and use a C++17 compiler.
 
 ```bash
-git clone https://github.com/diestel-daniel/Tetris.git
-cd Tetris
-mkdir build && cd build
-cmake ..
-make
-./tetris
+cmake -S . -B build/retro -DCMAKE_BUILD_TYPE=Release
+cmake --build build/retro
+ctest --test-dir build/retro --output-on-failure
+open build/retro/tetris.app
+(cd build/retro && cpack -G DragNDrop)
 ```
-
-### If you have macOS:
-
-- You can also download the .dmg-File and install Tetris on your MacBook.
 
 ## Controls
 
 | Key           | Action                    |
 |---------------|---------------------------|
+| ↑ / ↓, Enter  | Select and confirm menu items |
+| ← / → in settings | Change volume in 10% steps |
+| P / Esc       | Pause or resume |
+| R             | Restart after game over |
 | ← (Left)      | Move tetromino left       |
 | → (Right)     | Move tetromino right      |
 | ↑ (Up)        | Rotate clockwise          |

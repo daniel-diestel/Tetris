@@ -7,8 +7,9 @@ public:
     HighscoreManager(const std::string& filename);
 
     int loadHighscore() const;
-    void saveHighscore(int score) const;
+    void saveHighscore(int score);
 
 private:
     std::string _filename;
+    int record = 0;
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include "Config.hpp"
 #include "Tetromino.hpp"
 
@@ -16,7 +17,7 @@ public:
 
     void lockTetromino(const Tetromino& tetromino);
 
-    int clearCompletedLines();
+    std::vector<int> clearCompletedLines();
     
     void resetBoard();
 

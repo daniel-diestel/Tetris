@@ -14,8 +14,8 @@ void Renderer::initBorder()
 {
     border.setSize(sf::Vector2f(BOARD_WIDTH * MINO_SIZE, VISIBLE_ROWS * MINO_SIZE));
     border.setFillColor(sf::Color::Transparent);
-    border.setOutlineColor(sf::Color::White);
-    border.setOutlineThickness(5);
+    border.setOutlineColor(sf::Color(130,92,245));
+    border.setOutlineThickness(4);
     border.setPosition({BOARD_OFFSET_LEFT_X, BOARD_OFFSET_Y});
 }
 
@@ -27,16 +27,16 @@ bool Renderer::loadFont(const std::string& fontPath)
     holdLabel.emplace(font);
     holdLabel->setFont(font);
     holdLabel->setString("HOLD");
-    holdLabel->setCharacterSize(40);
-    holdLabel->setFillColor(sf::Color::White);
-    holdLabel->setPosition({19.f, 10.f});
+    holdLabel->setCharacterSize(32);
+    holdLabel->setFillColor(sf::Color(54,246,228));
+    holdLabel->setPosition({30.f, 18.f});
 
     nextLabel.emplace(font);
     nextLabel->setFont(font);
     nextLabel->setString("NEXT");
-    nextLabel->setCharacterSize(40);
-    nextLabel->setFillColor(sf::Color::White);
-    nextLabel->setPosition({475.f, 10.f});
+    nextLabel->setCharacterSize(32);
+    nextLabel->setFillColor(sf::Color(54,246,228));
+    nextLabel->setPosition({483.f, 18.f});
 
     return true;
 }
@@ -76,10 +76,10 @@ void Renderer::draw(sf::RenderWindow& window, const Board& board, const Tetromin
 
     drawHoldTetromino(window, holdTetromino);
 
-    drawGameInfo(window, "LEVEL", std::to_string(gameState.getLevel()), {25.f, 270.f}, font);
-    drawGameInfo(window, "LINES", std::to_string(gameState.getTotalLinesCleared()), {25.f, 350.f}, font);
-    drawGameInfo(window, "SCORE", std::to_string(gameState.getScore()), {25.f, 430.f}, font);
-    drawGameInfo(window, "TOP", std::to_string(highscoreManager.loadHighscore()), {25.f, 510.f}, font);
+    drawGameInfo(window, "LEVEL", std::to_string(gameState.getLevel()), {15.f, 270.f}, font);
+    drawGameInfo(window, "LINES", std::to_string(gameState.getTotalLinesCleared()), {15.f, 350.f}, font);
+    drawGameInfo(window, "SCORE", std::to_string(gameState.getScore()), {15.f, 430.f}, font);
+    drawGameInfo(window, "TOP", std::to_string(highscoreManager.loadHighscore()), {15.f, 510.f}, font);
 }
 
 void Renderer::drawStaticBoard(sf::RenderWindow& window, const Board& board)
@@ -141,6 +141,7 @@ void Renderer::drawGhostTetromino(sf::RenderWindow& window, const Tetromino& gho
         int x = mino.x;
         int y = mino.y- HIDDEN_ROWS;
 
+        if (y < 0) continue;
         int type = static_cast<int>(ghostTetromino.getType()) + 1;
         int textureBlockOffset = (type - 1) * MINO_SIZE;
 
@@ -203,12 +204,12 @@ void Renderer::drawGameInfo(sf::RenderWindow& window, const std::string& label, 
     sf::Vector2f boxSize(120.f, 30.f);
 
     sf::RectangleShape box(boxSize);
-    box.setFillColor(sf::Color::White);
+    box.setFillColor(sf::Color(41,32,85));
     box.setPosition(position);
 
     sf::Text labelText(font);
     labelText.setCharacterSize(24);
-    labelText.setFillColor(sf::Color::Black);
+    labelText.setFillColor(sf::Color(178,171,233));
     labelText.setString(label);
     labelText.setPosition({position.x + 10, position.y + 1});
 

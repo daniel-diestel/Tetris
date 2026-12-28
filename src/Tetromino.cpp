@@ -70,6 +70,7 @@ void Tetromino::rotate(const Board& board, RotationDirection direction)
     if(type == TetrominoType::O)
         return;
 
+    const auto before = minos;
     auto oldRotationState = rotationState;
     rotationState = static_cast<RotationState>((toInt(rotationState) + (direction == RotationDirection::CW ? 1 : 3)) % 4);
 
@@ -78,8 +79,10 @@ void Tetromino::rotate(const Board& board, RotationDirection direction)
 
     if(type == TetrominoType::I)
     {
-        rotationCenterX = static_cast<float>(minos[1].x);
-        rotationCenterY = static_cast<float>(minos[1].y);
+        // The I pivot lies between cells and stays fixed throughout rotation.
+        constexpr float offsets[4][2] = {{.5f,.5f},{-.5f,.5f},{-.5f,-.5f},{.5f,-.5f}};
+        rotationCenterX = minos[1].x + offsets[toInt(oldRotationState)][0];
+        rotationCenterY = minos[1].y + offsets[toInt(oldRotationState)][1];
     }
     else if(type == TetrominoType::S)
     {
@@ -110,25 +113,7 @@ void Tetromino::rotate(const Board& board, RotationDirection direction)
     }
 
     int from = toInt(oldRotationState);
-    int to = toInt(rotationState);
-    int index;
-
-    if (from == 0 && to == 1) 
-        index = 0;
-    else if (from == 1 && to == 0) 
-        index = 1;
-    else if (from == 1 && to == 2) 
-        index = 2;
-    else if (from == 2 && to == 1) 
-        index = 3;
-    else if (from == 2 && to == 3) 
-        index = 4;
-    else if (from == 3 && to == 2) 
-        index = 5;
-    else if (from == 3 && to == 0) 
-        index = 6;
-    else if (from == 0 && to == 3) 
-        index = 7;
+    int index = direction == RotationDirection::CW ? 2 * from : (2 * from + 7) % 8;
 
     const auto& wallkickData = (type == TetrominoType::I) ? wallkickData_I : wallkickData_JLSTZ;
 
@@ -139,7 +124,7 @@ void Tetromino::rotate(const Board& board, RotationDirection direction)
         for(auto& mino : minos)
         {
             mino.x += dx;
-            mino.y += dy;
+            mino.y -= dy; // SRS offsets use positive Y upwards
         }
 
         if(board.isValidPosition(*this))
@@ -148,6 +133,6 @@ void Tetromino::rotate(const Board& board, RotationDirection direction)
         }
         minos = originalMinos;
     }
-    minos = originalMinos;
+    minos = before;
     rotationState = oldRotationState;
 }

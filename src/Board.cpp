@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Board.hpp"
 
 Board::Board() 
@@ -49,37 +50,20 @@ void Board::lockTetromino(const Tetromino& tetromino)
     }
 }
 
-int Board::clearCompletedLines()
+std::vector<int> Board::clearCompletedLines()
 {
-    int clearedLines = 0;
-
-    for(int y = BOARD_HEIGHT - 1; y >= 0; --y) 
+    std::vector<int> rows;
+    int dest = BOARD_HEIGHT;
+    for (int y = BOARD_HEIGHT - 1; y >= 0; --y)
     {
-        bool fullRow = true;
-
-        for(int x = 0; x < BOARD_WIDTH; ++x) 
-        {
-            if(grid[y][x] == 0) 
-            {
-                fullRow = false;
-                break;
-            }
-        }
-
-        if(fullRow) 
-        {
-            for(int row = y; row > 0; --row) 
-            {
-                grid[row] = grid[row - 1];
-            }
-
-            grid[0].fill(0);
-
-            ++clearedLines;
-            ++y;
-        }
+        if (std::find(grid[y].begin(), grid[y].end(), 0) == grid[y].end())
+            rows.push_back(y);
+        else
+            grid[--dest] = grid[y];
     }
-    return clearedLines;
+    while (dest > 0)
+        grid[--dest].fill(0);
+    return rows;
 }
 
 void Board::resetBoard()
