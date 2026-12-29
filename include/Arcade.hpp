@@ -13,6 +13,22 @@ enum class Mode
     Settings
 };
 
+struct Movement
+{
+    explicit Movement(const std::filesystem::path &save);
+    void adjust(int step);
+    int level() const { return sensitivity; }
+    // Level 5 keeps the original 160 ms delay and 70 ms repeat interval.
+    float delay() const { return .16f - (sensitivity - 5) * .016f; }
+    float interval() const { return .07f - (sensitivity - 5) * .008f; }
+
+  private:
+    std::filesystem::path file;
+    int sensitivity = 5;
+};
+
+constexpr int menuRows(Mode mode) { return mode == Mode::Settings ? 4 : 3; }
+
 struct Audio
 {
     explicit Audio(const std::filesystem::path &assets, const std::filesystem::path &save);
@@ -37,4 +53,4 @@ struct Impact
 };
 
 void drawMenu(sf::RenderTarget &target, const sf::Font &font, Mode mode, int selected, int record, int score,
-              const Audio &sound, float time, bool home);
+              const Audio &sound, const Movement &movement, float time, bool home);

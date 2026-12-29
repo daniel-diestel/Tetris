@@ -3,6 +3,19 @@
 #include <fstream>
 #include <algorithm>
 
+Movement::Movement(const std::filesystem::path &save) : file(save / "sensitivity.txt")
+{
+    int saved;
+    if (std::ifstream(file) >> saved)
+        sensitivity = std::clamp(saved, 1, 10);
+}
+
+void Movement::adjust(int step)
+{
+    sensitivity = std::clamp(sensitivity + step, 1, 10);
+    std::ofstream(file) << sensitivity;
+}
+
 Audio::Audio(const std::filesystem::path &assets, const std::filesystem::path &save)
     : file(save / "volume.txt"), music(assets / "Tetris_Theme_Loop.ogg"), hit(assets / "drop.wav"),
       sparkle(assets / "clear.wav"), blip(assets / "tick.wav")
@@ -110,7 +123,7 @@ void logo(sf::RenderTarget &w)
 } // namespace
 
 void drawMenu(sf::RenderTarget &w, const sf::Font &font, Mode mode, int selected, int record, int score,
-              const Audio &sound, float time, bool home)
+              const Audio &sound, const Movement &movement, float time, bool home)
 {
     auto label = [&](const std::string &str, int x, int y, int size, C color) {
         // The bundled bitmap font lacks German umlauts.
@@ -153,27 +166,30 @@ void drawMenu(sf::RenderTarget &w, const sf::Font &font, Mode mode, int selected
         bevel(w, 75, 116, 450, 400, violet);
         bevel(w, 79, 120, 442, 392, panel);
         label(settings ? "EINSTELLUNGEN" : mode == Mode::Pause ? "PAUSE" : "GAME OVER", 300, 179, 38, mint);
-        label(settings ? "LAUTSTÄRKE" : "PUNKTE   " + std::to_string(score), 300, 230, 20, gold);
+        if (settings)
+            label(selected == 2 ? "Stein seitlich bewegen" : "Ton und Steuerung", 300, 220, 18, gold);
+        else
+            label("PUNKTE   " + std::to_string(score), 300, 230, 20, gold);
     }
 
     std::string options[] = {mode == Mode::Pause  ? "Weiterspielen"
                              : mode == Mode::Over ? "Noch einmal"
                                                   : "Spiel starten",
                              "Einstellungen", home ? "Beenden" : "Hauptmenü"};
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < menuRows(mode); i++)
     {
-        int y = 305 + 65 * i;
+        int y = settings ? 265 + 58 * i : 305 + 65 * i;
         bool active = selected == i;
         bevel(w, 115, y - 26, 370, 54, active ? C(13, 142, 163) : C(57, 44, 114));
         bevel(w, 115, y - 26, 370, 49, active ? mint : C(41, 32, 85));
         C fg = active ? ink : white;
-        if (settings && i < 2)
+        if (settings && i < 3)
         {
-            int v = i ? sound.effects : sound.musicLevel;
-            label(i ? "Effekte" : "Musik", 181, y - 2, 20, fg);
+            int v = i == 2 ? movement.level() * 10 : (i ? sound.effects : sound.musicLevel);
+            label(i == 2 ? "Sensibilität" : (i ? "Effekte" : "Musik"), 181, y - 2, i == 2 ? 17 : 20, fg);
             for (int j = 0; j < 10; j++)
                 box(w, 245 + j * 15, y - 11, 12, 18, j * 10 < v ? fg : C(98, 92, 139, 145));
-            label(std::to_string(v) + "%", 440, y - 2, 18, fg);
+            label(i == 2 ? std::to_string(movement.level()) + "/10" : std::to_string(v) + "%", 440, y - 2, 18, fg);
         }
         else
         {

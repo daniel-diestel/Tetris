@@ -60,6 +60,7 @@ int main()
         !renderer.loadFont(fontPath))
         return 1;
 
+    Movement movement(save.parent_path());
     Audio sound(assets / "audio", save.parent_path());
     HighscoreManager highscore(save.string());
     Board board;
@@ -151,7 +152,7 @@ int main()
             {
                 direction = key == Key::Left ? -1 : 1;
                 move(direction, 0);
-                repeat = .16f;
+                repeat = movement.delay();
             }
             else if (key == Key::Down)
             {
@@ -183,19 +184,29 @@ int main()
         }
         if (key == Key::Up || key == Key::Down)
         {
-            selected = (selected + (key == Key::Up ? 2 : 1)) % 3;
+            const int rows = menuRows(mode);
+            selected = (selected + (key == Key::Up ? rows - 1 : 1)) % rows;
             sound.click();
         }
         else if (mode == Mode::Settings)
         {
-            if (key == Key::Escape || (selected == 2 && key == Key::Enter))
+            if (key == Key::Escape || (selected == 3 && key == Key::Enter))
             {
                 menu(parent);
                 selected = 1;
                 sound.click(.85f);
             }
-            else if (selected < 2 && (key == Key::Left || key == Key::Right))
-                sound.adjust(selected, key == Key::Left ? -10 : 10);
+            else if (selected < 3 && (key == Key::Left || key == Key::Right))
+            {
+                const int step = key == Key::Left ? -1 : 1;
+                if (selected == 2)
+                {
+                    movement.adjust(step);
+                    sound.click();
+                }
+                else
+                    sound.adjust(selected, step * 10);
+            }
         }
         else if (mode == Mode::Pause && (key == Key::P || key == Key::Escape))
             menu(Mode::Play);
@@ -229,7 +240,7 @@ int main()
         if (direction && (repeat -= dt) <= 0)
         {
             move(direction, 0);
-            repeat += .07f;
+            repeat += movement.interval();
         }
         float interval = GravityTable::getGravity(game.getLevel());
         if (down)
@@ -258,7 +269,7 @@ int main()
             impact.draw(window);
         }
         if (mode != Mode::Play)
-            drawMenu(window, font, mode, selected, highscore.loadHighscore(), game.getScore(), sound,
+            drawMenu(window, font, mode, selected, highscore.loadHighscore(), game.getScore(), sound, movement,
                      elapsed.getElapsedTime().asSeconds(), home);
     };
     while (window.isOpen())
